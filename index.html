@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HISAAB — Split Expenses With Your Squad</title>
+<style>
+  :root{
+    --bg:#070b16; --bg2:#0b1224; --card:#101a30; --card2:#0d1628; --line:#1e2b47;
+    --text:#e8eefc; --muted:#8ea0c2; --accent:#4f9cf9; --accent2:#7c6cf8;
+    --green:#2ecc8f; --red:#f26d6d; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(79,156,249,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(124,108,248,.14), transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg));color:var(--text);min-height:100vh}
+  a{color:var(--accent)} button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 70px}
+  header.top{padding:34px 0 22px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+  .logo{font-size:44px;font-weight:900;letter-spacing:3px;line-height:1;
+    background:linear-gradient(90deg,#6db3ff,#9d8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:var(--muted);margin-top:8px;font-size:16px;max-width:620px;line-height:1.5}
+  .badge{display:inline-flex;gap:6px;align-items:center;background:rgba(79,156,249,.12);border:1px solid rgba(79,156,249,.35);
+    color:#a9ccff;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;letter-spacing:.4px}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.logo{font-size:34px}}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card h2,.card h3{font-size:17px;margin-bottom:4px}
+  .card .sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  .btn{border:none;border-radius:11px;padding:11px 16px;font-weight:700;font-size:14px;transition:.15s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 18px rgba(79,156,249,.35)}
+  .btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+  .btn-ghost:hover{background:rgba(255,255,255,.11)}
+  .btn-danger{background:#d64545;color:#fff}
+  .btn-sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
+  .btn-block{width:100%}
+  input,select,textarea{width:100%;background:#0a1322;border:1px solid var(--line);color:var(--text);
+    border-radius:11px;padding:12px 13px;font-size:14.5px;font-family:inherit;outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,156,249,.22)}
+  input::placeholder,textarea::placeholder{color:#5f7196}
+  select option{background:#0d1628}
+  label.f{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 6px 2px;letter-spacing:.3px;text-transform:uppercase}
+  .field{margin-bottom:13px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+  /* Groups */
+  .group-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#0a1322;border:1px solid var(--line);
+    border-radius:13px;padding:12px 13px;color:var(--text);transition:.15s;margin-bottom:9px}
+  .group-item:hover{border-color:#31497a}
+  .group-item.active{border-color:var(--accent);background:rgba(79,156,249,.1);box-shadow:0 0 0 1px var(--accent) inset}
+  .group-ico{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;
+    background:linear-gradient(135deg,rgba(79,156,249,.35),rgba(124,108,248,.35));border:1px solid rgba(255,255,255,.12)}
+  .group-item .gname{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .group-item .gmeta{color:var(--muted);font-size:12px;margin-top:2px}
+  /* Members */
+  .member{display:flex;align-items:center;gap:10px;background:#0a1322;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px}
+  .avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#0b1020}
+  .member .mname{font-weight:700;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);width:30px;height:30px;border-radius:8px;font-size:14px;line-height:1}
+  .icon-btn:hover{color:#fff;border-color:#3a5484}
+  .icon-btn.del:hover{color:#ff9a9a;border-color:rgba(242,109,109,.5)}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#0a1322;border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+  .stat .k{color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .stat .v{font-size:22px;font-weight:900;margin-top:5px}
+  .stat .s{color:var(--muted);font-size:12px;margin-top:2px}
+  /* Balances */
+  .bal{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed #22345a}
+  .bal:last-child{border-bottom:none}
+  .bal .amt{margin-left:auto;font-weight:900;font-size:15px;text-align:right}
+  .pos{color:var(--green)} .neg{color:var(--red)} .zero{color:var(--muted)}
+  .pill{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.3px}
+  .pill-get{background:rgba(46,204,143,.15);color:#5fe3ab;border:1px solid rgba(46,204,143,.4)}
+  .pill-owes{background:rgba(242,109,109,.13);color:#ff9a9a;border:1px solid rgba(242,109,109,.4)}
+  .pill-set{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line)}
+  .bar{height:8px;background:#0a1322;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:7px}
+  .bar>i{display:block;height:100%}
+  .settle-row{display:flex;align-items:center;gap:10px;background:#0a1322;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;font-size:14.5px;flex-wrap:wrap}
+  .settle-row .arr{color:var(--accent);font-weight:900}
+  .settle-row .amt{margin-left:auto;font-weight:900;color:#ffd479;font-size:16px}
+  /* Expenses */
+  .exp{display:flex;gap:12px;background:#0a1322;border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:10px;align-items:flex-start}
+  .exp .eico{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:rgba(124,108,248,.16);border:1px solid rgba(124,108,248,.35);
+    display:flex;align-items:center;justify-content:center;font-size:19px}
+  .exp .desc{font-weight:800;font-size:15px}
+  .exp .meta{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .exp .amt{margin-left:auto;text-align:right;font-weight:900;font-size:16px;white-space:nowrap}
+  .exp-actions{display:flex;gap:6px;margin-left:12px}
+  .empty{text-align:center;color:var(--muted);padding:28px 12px;line-height:1.6}
+  .empty .big{font-size:38px;margin-bottom:8px}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:9px}
+  .err{color:#ff9a9a;font-size:12.5px;margin-top:5px;display:none}
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(3,6,14,.72);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay.open{display:flex}
+  .modal{background:linear-gradient(180deg,#12203c,#0d1628);border:1px solid #2a3f68;border-radius:18px;padding:24px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop .16s ease}
+  @keyframes pop{from{transform:scale(.96) translateY(6px);opacity:0}to{transform:none;opacity:1}}
+  .modal h3{font-size:19px;margin-bottom:5px}
+  .modal .msub{color:var(--muted);font-size:13.5px;line-height:1.55;margin-bottom:16px}
+  .modal-actions{display:flex;gap:10px;margin-top:18px}
+  .modal-actions .btn{flex:1}
+  /* Toast */
+  #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);z-index:90;background:#13233f;border:1px solid #33507f;color:#eaf2ff;
+    padding:13px 20px;border-radius:13px;font-weight:700;font-size:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;transition:.25s;max-width:92vw;text-align:center}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  #toast.ok{border-color:rgba(46,204,143,.6)} #toast.bad{border-color:rgba(242,109,109,.65)}
+  .search-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .search-row input{flex:1;min-width:180px}
+  .foot-note{text-align:center;color:#5f7196;font-size:12.5px;margin-top:26px;line-height:1.7}
+  .split-note{display:flex;gap:8px;align-items:flex-start;background:rgba(79,156,249,.08);border:1px solid rgba(79,156,249,.25);border-radius:11px;padding:10px 12px;font-size:12.5px;color:#b9d2f7;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="logo">HISAAB</div>
+      <p class="tagline">Every hostel room, trip and group order ends with the same headache — <b>who owes whom</b>. HISAAB settles it for you, with the fewest transactions.</p>
+    </div>
+    <span class="badge">✓ Saved locally · Works offline · No sign-up</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: Groups + Members -->
+    <aside class="stack">
+      <section class="card">
+        <h2>👥 Your Groups</h2>
+        <p class="sub">One group per trip, flat, or squad. Switch anytime — everything is saved in your browser.</p>
+        <div id="groupsList"></div>
+        <button class="btn btn-primary btn-block" id="newGroupBtn" type="button">+ New Group</button>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+          <div>
+            <h3 id="activeGroupName">Members</h3>
+            <p class="sub" id="activeGroupSub" style="margin-bottom:0">Add everyone in this group.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex:0 0 auto">
+            <button class="icon-btn" id="editGroupBtn" title="Edit group" type="button" style="width:34px;height:34px">✎</button>
+            <button class="icon-btn del" id="deleteGroupBtn" title="Delete group" type="button" style="width:34px;height:34px">🗑</button>
+          </div>
+        </div>
+        <div id="membersList" style="margin-top:14px"></div>
+        <button class="btn btn-ghost btn-block" id="addMemberBtn" type="button">+ Add Member</button>
+        <p class="hint">Expenses are split <b>equally</b> among all members of the group.</p>
+      </section>
+    </aside>
+
+    <!-- RIGHT: Main -->
+    <section class="stack">
+      <div class="stats">
+        <div class="stat"><div class="k">Total Spent</div><div class="v" id="statTotal">₹0</div><div class="s" id="statTotalSub">in this group</div></div>
+        <div class="stat"><div class="k">Members</div><div class="v" id="statMembers">0</div><div class="s">sharing equally</div></div>
+        <div class="stat"><div class="k">Expenses</div><div class="v" id="statExpenses">0</div><div class="s">logged so far</div></div>
+        <div class="stat"><div class="k">To Settle</div><div class="v" id="statSettle">0</div><div class="s">transaction(s) needed</div></div>
+      </div>
+
+      <section class="card">
+        <h3>➕ Log an Expense</h3>
+        <p class="sub">Who paid, how much, and what for — the split is calculated automatically.</p>
+        <form id="expenseForm" novalidate>
+          <div class="field">
+            <label class="f" for="expDesc">Description</label>
+            <input id="expDesc" type="text" placeholder="e.g. Dinner, Cab fare, Groceries…" maxlength="80" autocomplete="off">
+            <div class="err" id="errDesc">Please enter a description.</div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label class="f" for="expAmount">Amount (₹)</label>
+              <input id="expAmount" type="number" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+              <div class="err" id="errAmount">Enter an amount greater than 0.</div>
+            </div>
+            <div class="field">
+              <label class="f" for="expPayer">Paid by</label>
+              <select id="expPayer"></select>
+              <div class="err" id="errPayer">Add at least one member first.</div>
+            </div>
+          </div>
+          <div class="split-note" id="splitNote">💡 Add members to this group, then log who paid.</div>
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:14px">Add Expense</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h3>⚖️ Balances</h3>
+        <p class="sub">Net position per person = what they paid − their equal share.</p>
+        <div id="balancesList"></div>
+      </section>
+
+      <section class="card" style="border-color:rgba(124,108,248,.45);background:linear-gradient(180deg,rgba(124,108,248,.14),var(--card2))">
+        <h3>✅ Settle Up — Fewest Transactions</h3>
+        <p class="sub">The minimum number of payments that settles everyone. No one overpays, no loops.</p>
+        <div id="settleList"></div>
+      </section>
+
+      <section class="card">
+        <h3>🧾 Expenses</h3>
+        <p class="sub">Newest first. Edit or delete anything — balances update instantly.</p>
+        <div class="search-row">
+          <input id="expenseSearch" type="search" placeholder="🔎 Search expenses…">
+          <select id="expenseSort" style="width:auto;flex:0 0 170px">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="high">Amount: high → low</option>
+            <option value="low">Amount: low → high</option>
+          </select>
+        </div>
+        <div id="expensesList"></div>
+      </section>
+    </section>
+  </div>
+
+  <p class="foot-note">Split expenses with your squad · Data saved privately in your browser · No sign-up required</p>
+</div>
+
+<!-- GROUP MODAL -->
+<div class="overlay" id="groupOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="groupModalTitle">New Group</h3>
+    <p class="msub">Give it a name like “Goa Trip” or “Flat 4B”. You can add members next.</p>
+    <form id="groupForm">
+      <input type="hidden" id="groupIdInput">
+      <div class="field">
+        <label class="f" for="groupNameInput">Group name</label>
+        <input id="groupNameInput" type="text" placeholder="e.g. Goa Trip 2026" maxlength="60" autocomplete="off">
+        <div class="err" id="errGroupName">Please enter a group name.</div>
+      </div>
+      <div class="field">
+        <label class="f" for="groupIconInput">Icon (optional emoji)</label>
+        <input id="groupIconInput" type="text" placeholder="🏖️" maxlength="4" autocomplete="off">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="groupOverlay">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="groupSubmitBtn">Create Group</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MEMBER MODAL -->
+<div class="overlay" id="memberOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="memberModalTitle">Add Member</h3>
+    <p class="msub" id="memberModalSub">They will share every expense in this group equally.</p>
+    <form id="memberForm">
+      <input type="hidden" id="memberIdInput">
+      <div class="field">
+        <label class="f" for="memberNameInput">Member name</label>
+        <input id="memberNameInput" type="text" placeholder="e.g. Aarav" maxlength="40" autocomplete="off">
+        <div class="err" id="errMemberName">Please enter a name.</div>
+        <div class="err" id="errMemberDup" style="margin-top:4px">This member already exists in the group.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="memberOverlay">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="memberSubmitBtn">Add Member</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT EXPENSE MODAL -->
+<div class="overlay" id="editOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>Edit Expense</h3>
+    <p class="msub">Balances and settle-up recalculate instantly after saving.</p>
+    <form id="editForm">
+      <input type="hidden" id="editIdInput">
+      <div class="field">
+        <label class="f" for="editDesc">Description</label>
+        <input id="editDesc" type="text" maxlength="80" autocomplete="off">
+        <div class="err" id="errEditDesc">Please enter a description.</div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f" for="editAmount">Amount (₹)</label>
+          <input id="editAmount" type="number" min="0" step="0.01" inputmode="decimal">
+          <div class="err" id="errEditAmount">Enter an amount greater than 0.</div>
+        </div>
+        <div class="field">
+          <label class="f" for="editPayer">Paid by</label>
+          <select id="editPayer"></select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close="editOverlay">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:400px">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p class="msub" id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-close="confirmOverlay">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmYesBtn">Yes, delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
